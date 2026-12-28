@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>佛光寺 · 四季漫游</title>
+<meta name="description" content="山西五台佛光寺三维漫游。穿过三重院落，切换四季，拆看斗栱，读懂梁底与经幢上的题名。">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#1b2622">
+<meta property="og:title" content="佛光寺 · 四季漫游"><meta property="og:description" content="走进东大殿，沿着同一条路看四季。"><meta property="og:image" content="autumn.webp">
+<link rel="icon" href="seal.svg" type="image/svg+xml"><link rel="preload" as="image" href="autumn.webp">
+<link rel="stylesheet" href="temple.css">
+</head><body>
+<canvas id="world" aria-label="佛光寺三维院落，可用方向键或 W A S D 行走"></canvas>
+<div id="hud">
+<div class="shade"></div>
+<div id="marks"></div>
+<div class="glass" id="pickBubble" hidden></div><div id="pickDot" hidden></div>
+<div id="measureHud" class="glass" hidden>
+ <div><strong id="measureN">模型量距</strong><small id="measureText"></small></div>
+ <button id="measureAgain" hidden>重选</button><button id="measureEnd" title="退出量距" aria-label="退出量距"><i data-icon="close"></i></button>
+</div>
+<svg id="tape" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" hidden></svg><aside id="parts" hidden></aside>
+<header>
+ <button id="home" class="brand" title="回到初始视角">
+  <svg viewBox="0 0 42 46" width="38" height="42" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="1" y="1" width="40" height="44" rx="3" fill="#953d29" stroke="#dd936b"/>
+   <path d="M8 13l5 1 4-3h8l4 3 5-1M6 21c5 1 10-3 12-5h6c2 2 7 6 12 5M9 24h24M12 24v12m18-12v12m-13-12v11m8-11v11M8 36h26M12 39h18M15 28h12M13 10l1-2m14 2-1-2" stroke="#f8e6c3" stroke-linecap="round"/></svg>
+  <span class="title">佛光寺</span><span class="region">山西 · 五台<small>写实漫游 · 示意</small></span>
+ </button>
+ <nav class="glass modes" aria-label="视角">
+  <button data-mode="orbit"><i data-icon="orbit"></i>环绕</button>
+  <button data-mode="walk"><i data-icon="walk"></i>步行</button>
+  <button data-mode="fly"><i data-icon="fly"></i>飞行</button>
+ </nav>
+ <div class="toptools">
+  <button id="skyBtn" class="glass" aria-controls="skyPanel" aria-expanded="false" aria-label="季节与光照" title="季节与光照（V）"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="4.1"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.45 1.45M17.55 17.55L19 19M5 19l1.45-1.45M17.55 6.45L19 5"/></svg><span id="skyTag">四季光影</span><small id="skyReadout">秋 · 15:15</small></button>
+  <button id="evidenceBtn" class="glass" aria-label="断代对读" title="断代对读（B）"><i data-icon="book"></i><span>断代对读</span></button>
+  <button class="glass" title="构造分层" id="layersBtn"><i data-icon="layers"></i><span>构造分层</span></button>
+  <button class="glass square" id="helpBtn" aria-label="操作说明与资料来源" title="操作说明与资料来源"><i data-icon="help"></i></button>
+  <button class="glass square" id="fullBtn" aria-label="全屏" title="全屏"><i data-icon="full"></i></button>
+ </div>
+</header>
+<aside id="skyPanel" aria-label="季节与光照" class="glass" hidden>
+ <div class="weatherHead"><h2>季节与光照</h2><span id="sampleDate">10 月 15 日</span><button id="saveView" title="保存不含界面的 PNG 图片" aria-label="保存当前光影画面"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l1.7-3h4.6L16 7h3.3a2.2 2.2 0 0 1 2.2 2.2v8.2a2.2 2.2 0 0 1-2.2 2.2H4.7a2.2 2.2 0 0 1-2.2-2.2V9.2A2.2 2.2 0 0 1 4.7 7Z"/><circle cx="12" cy="13" r="4"/></svg><span>留影</span></button><button id="closeSky" title="关闭（Esc）" aria-label="关闭季节与光照"><i data-icon="close"></i></button></div>
+ <div class="weatherBody">
+  <div class="seasons" role="group" aria-label="季节">
+   <button data-season="0" style="--accent:#f1b4b0" title="春 · 4 月 15 日"><svg viewBox="0 0 36 36" aria-hidden="true"><g fill="currentColor"><path id="apricot" d="M18 18C13 14 9 7 13.5 4Q16 2 18 5Q20 2 22.5 4C27 7 23 14 18 18"/><use href="#apricot" transform="rotate(72 18 18)"/><use href="#apricot" transform="rotate(144 18 18)"/><use href="#apricot" transform="rotate(216 18 18)"/><use href="#apricot" transform="rotate(288 18 18)"/></g><circle cx="18" cy="18" r="3.2" fill="#954937"/><circle cx="18" cy="18" r="1.7" fill="#ffdb8a"/></svg>春</button>
+   <button data-season="1" style="--accent:#9dcd88" title="夏 · 7 月 15 日"><svg viewBox="0 0 36 36" aria-hidden="true"><path fill="currentColor" d="M9 26C6 14 14 8 32 4C30 18 29 30 11 28Z"/><path d="M5 33Q10 24 28 9M14 23L14.5 15M18 19L26 18M21 16L22 11" fill="none" stroke="#3b6335" stroke-width="1.7" stroke-linecap="round"/></svg>夏</button>
+   <button data-season="2" style="--accent:#f7a05a" title="秋 · 10 月 15 日"><svg viewBox="0 0 36 36" aria-hidden="true"><path fill="currentColor" d="M18 30C16 21 11 20 4 19L2 15L4 12L3.5 10L7 8L7.5 6L12 5L15 4L17 5L18 14L19 5L21 4L24 5L29 6L29 8L33 10L32 13L34 15L31 19C24 20 20 22 18 30Z"/><path d="M18 26Q19 31 23 33" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" fill="none"/><path d="M18 24Q16 14 9 11M18 24Q20 14 27 11" fill="none" stroke="#b25722"/></svg>秋</button>
+   <button data-season="3" style="--accent:#b3d9f6" title="冬 · 1 月 15 日"><svg viewBox="0 0 36 36" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path id="crystal" d="M18 2V34M13.5 6L18 10L22.5 6M13.5 30L18 26L22.5 30"/><use href="#crystal" transform="rotate(60 18 18)"/><use href="#crystal" transform="rotate(120 18 18)"/></g></svg>冬</button>
+  </div>
+  <div class="weatherTime"><button id="enterTime" aria-label="输入具体时刻" title="点击输入时间，如 08:30"><output for="dayTime" id="nowTime">15:15</output><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M11 2l3 3-8 8-4 1 1-4zM9 4l3 3" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg></button><input type="text" inputmode="numeric" id="exactTime" maxlength="5" autocomplete="off" spellcheck="false" placeholder="08:30" title="输入四位数字，如 0830" aria-label="输入北京时间，如 08:30" hidden><small>北京时间</small>
+   <button id="playSky" aria-label="播放昼夜变化" title="播放一天的光影变化"><svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M5 3L16 10L5 17Z"/></svg><span>播放一天</span></button>
+  </div>
+  <div id="timeStrip"><input type="range" min="0" max="1439" step="1" value="915" id="dayTime" aria-label="北京时间"><div class="sunEvents"><span>00:00</span><span id="sunrise"></span><span id="sunset"></span><span>24:00</span></div></div>
+  <span id="timeError" role="alert" hidden>请输入 00:00 至 23:59 的时间，例如 0830。</span>
+  <div class="timeKeys" role="group" aria-label="时段"><button data-hour="0">清晨</button><button data-hour="1">正午</button><button data-hour="2">夕照</button><button data-hour="3">夜间</button></div>
+  <section class="colorBlock">
+   <div class="weatherRow"><strong>光色</strong><i id="lightSample"></i><output id="keyLabel"></output></div>
+   <div class="lampControl" role="group" aria-label="光色模式"><button data-sun="auto">随时间</button><button data-sun="temp">色温</button><button data-sun="tint">自选色</button></div>
+   <div id="kelvinRow" hidden><input id="kelvin" type="range" min="2000" max="10000" step="50" value="5200" aria-label="色温，单位开尔文"><div class="sunEvents"><span>暖黄 2000 K</span><span>冷白 10000 K</span></div></div>
+   <div id="tintRow" hidden><label for="customTint">选取颜色</label><input type="color" value="#ffd39f" id="customTint" title="自选光色" aria-label="自选光色"><div id="tintChoices">
+    <button data-tint="#ffab5e" title="琥珀" aria-label="琥珀"></button><button data-tint="#ffe0ac" title="浅金" aria-label="浅金"></button><button data-tint="#fff7e8" title="暖白" aria-label="暖白"></button><button data-tint="#b2dcff" title="天青" aria-label="天青"></button><button data-tint="#b0a6ff" title="淡紫" aria-label="淡紫"></button>
+   </div></div>
+  </section>
+  <div class="fineWeather">
+   <label for="skyEV">曝光<input id="skyEV" type="range" min="-16" max="16" value="0" aria-label="曝光补偿"><output id="evText">0 EV</output></label>
+   <label for="cloudSlider">云量<input id="cloudSlider" type="range" min="0" max="100" value="18" aria-label="云量"><output id="cloudText">18%</output></label>
+   <label id="snowRow" for="snowSlider" hidden>积雪<input id="snowSlider" type="range" min="0" max="100" value="85" aria-label="积雪"><output id="snowText">85%</output></label>
+  </div>
+  <div class="weatherFoot"><button id="warmLamp" role="switch" aria-checked="true"><i></i>夜间暖光</button><button id="skyReset" title="恢复初始季节与光照"><i data-icon="reset"></i>恢复默认</button></div>
+  <p class="weatherNote"><span id="sunDirection"></span><span>代表日估算</span></p>
+ </div>
+</aside>
+<div id="rtools">
+ <div class="rose"><svg viewBox="0 0 54 54"><circle cx="27" cy="27" r="24" fill="#171b1980" stroke="#fff7dc9e"/><g id="needle"><path fill="#f2c47d" d="M21 39L27 17L33 39L27 35Z"/><text x="27" y="14" font-size="10" fill="#fff" text-anchor="middle">北</text></g></svg></div>
+ <div class="glass toolset">
+  <button id="markBtn" title="场景标注（P）" aria-label="场景标注"><i data-icon="pin"></i></button>
+  <button id="ruleBtn" title="模型量距（T）" aria-label="模型量距"><i data-icon="ruler"></i></button>
+  <button id="lightBtn" title="近处补光（L）" aria-label="近处补光"><i data-icon="light"></i></button>
+  <button id="zoomIn" title="放大" aria-label="放大"><i data-icon="plus"></i></button>
+  <button id="zoomOut" title="缩小" aria-label="缩小"><i data-icon="minus"></i></button>
+  <button id="reset" title="当前点位复位（R）" aria-label="当前点位复位"><i data-icon="reset"></i></button>
+ </div>
+</div>
+<aside id="refCard" class="glass" aria-label="固定的对照图" hidden>
+ <div id="refHandle"><i data-icon="image"></i><b id="refTitle"></b><button id="refOpen" title="返回大图" aria-label="返回大图"><i data-icon="full"></i></button><button id="refClose" title="取消固定" aria-label="取消固定"><i data-icon="close"></i></button></div>
+ <div id="refStage"><img id="refImage" draggable="false" alt=""><span id="refRegion" hidden></span></div>
+ <div id="refFunctions"><button id="refGo" title="到达这张图所关联的观察点"></button><button id="refLess" title="缩小" aria-label="缩小对照图"><i data-icon="minus"></i></button><button id="refFit">全图</button><button id="refMore" title="放大" aria-label="放大对照图"><i data-icon="plus"></i></button></div>
+ <div id="refCredit"></div>
+</aside>
+<section id="caption">
+ <div id="era"></div>
+ <div id="captionline"><h1 id="heading"></h1><button id="proof" title="看实拍与图版"><i data-icon="image"></i><span>实物对照</span><i data-icon="next"></i></button></div>
+ <div id="summary"></div>
+ <div id="action"></div>
+</section>
+<div class="touchonly" id="stick"><b></b></div><div id="lift" class="touchonly"><button id="upFly">升</button><button id="downFly">降</button></div>
+<div id="bar">
+ <button class="glass" id="indexBtn"><i data-icon="map"></i>全寺导览<i data-icon="more"></i></button>
+ <nav id="quick" class="glass" aria-label="快速到达"></nav>
+ <button id="hide" class="glass square" title="隐藏界面（H）" aria-label="隐藏界面"><i data-icon="eye"></i></button>
+</div>
+<div id="hint"></div>
+<div class="glass" id="notice" role="status"></div>
+<aside id="drawer" class="glass" hidden><div class="drawerTop"><h2 id="dTitle"></h2><button id="dClose" class="square" aria-label="关闭面板"><i data-icon="close"></i></button></div><div id="pane"></div></aside>
+</div>
+<button class="glass square" id="show" title="显示界面" aria-label="显示界面" hidden><i data-icon="eye"></i></button>
+<dialog id="alignBook" aria-label="东大殿线稿叠合">
+ <div class="bookHeader"><div><i data-icon="layers"></i>东大殿 · 线稿叠合</div><div class="glass" id="alignNav"></div>
+ <button id="alignClose" class="square" aria-label="退出叠合"><i data-icon="close"></i></button></div>
+ <div id="alignContent">
+  <div id="alignBoard">
+   <div id="alignStage" aria-label="拖分界线比较调查图与三维正投影，可滚轮或双指缩放">
+    <canvas id="alignCanvas"></canvas>
+    <div id="alignHandle" aria-hidden="true"><span>‹　›</span></div>
+    <div id="alignBadges"><span>模型线稿</span><span>模型正投影</span></div>
+    <div id="alignWait" role="status">正在生成模型投影</div>
+   </div>
+   <div id="alignTools">
+    <div class="alignModes"><button data-align-mode="wipe" aria-pressed="true">滑动对照</button><button data-align-mode="mix" aria-pressed="false">透明叠看</button></div>
+    <div id="alignValue"><button id="alignOnlyScan">线稿</button><input type="range" min="0" max="100" step="1" id="alignFraction" aria-label="模型所占比例" value="50"><button id="alignOnlyModel">模型</button></div>
+    <div id="alignZoom">
+     <button id="alignMinus" aria-label="缩小图版"><i data-icon="minus"></i></button><button id="alignReset" title="恢复初始取景">复位</button><button id="alignPlus" aria-label="放大图版"><i data-icon="plus"></i></button>
+    </div>
+   </div>
+  </div>
+  <aside id="alignText">
+   <div id="alignKicker"></div><h2 id="alignSubject"></h2>
+   <p id="alignLead"></p><div id="alignSpots" class="jump"></div>
+   <button id="alignJump"></button>
+   <div class="alignLimit"><h3>对齐依据</h3><p id="alignMethod"></p>
+    <p>两图按同一比例缩放，位置为人工近似对齐。图面差异不能直接解释为建筑变形或改建。</p></div>
+   <div id="alignSource"><a id="alignLink" target="_blank" rel="noopener"></a><button id="alignAll">看完整图版</button></div>
+  </aside>
+ </div>
+</dialog>
+<dialog id="axisBook" aria-label="东大殿柱网尺度">
+ <div class="bookHeader"><div>东大殿 · 柱网尺度</div>
+  <div class="glass" id="axisNav"><button data-axis="plan">柱网</button><button data-axis="ink">题记</button><button data-axis="rise">柱头</button><button data-axis="record">标高</button><button data-axis="frame">剖面</button></div>
+  <button id="axisClose" class="square" aria-label="返回漫游"><i data-icon="close"></i></button>
+ </div>
+ <div class="axisPage"><div id="axisMain">
+  <div><div id="axisFigure"></div><p id="axisLegend"></p></div>
+  <div id="axisSide"><p id="axisKicker"></p><h2 id="axisTitle"></h2><div id="axisNotes"></div><div class="jump" id="axisLinks"></div><div id="axisCites"></div></div>
+ </div></div>
+</dialog>
+<dialog id="book" aria-label="断代对读">
+ <div class="bookHeader"><div><i data-icon="book"></i>断代对读</div><div class="glass" id="bookNav"></div><button id="bookClose" class="square" aria-label="返回漫游"><i data-icon="close"></i></button></div>
+ <div id="bookBody"><main>
+ <h2 id="bookTitle"></h2><p id="bookCopy"></p>
+ <div id="bookCards"></div><div id="bookLinks"></div>
+ </main></div>
+</dialog>
+<dialog id="viewer">
+ <div class="vtop"><span id="type"></span><span id="imTitle"></span><div id="cropBar" class="glass" hidden></div><button id="closeImage" class="square" aria-label="关闭图版"><i data-icon="close"></i></button></div>
+ <div id="stage"><img id="original" alt="" draggable="false"><div id="roi" hidden></div></div>
+ <div id="varrows"><button id="prevImg" aria-label="上一张"><i data-icon="prev"></i></button><button id="nextImg" aria-label="下一张"><i data-icon="next"></i></button></div>
+ <div class="vtools glass">
+ <span id="pageNo"></span><button id="zMinus" aria-label="缩小图片"><i data-icon="minus"></i></button><button id="zFit" title="适应窗口"></button><button id="zPlus" aria-label="放大图片"><i data-icon="plus"></i></button><button id="zReal" title="网页尺寸">1:1</button><button id="pinPicture" title="固定图片，回到三维场景比对">固定对照</button></div>
+ <div id="credit"></div>
+</dialog>
+<div id="loader" role="status"><b>佛光寺</b><small>山西五台　·　四季漫游</small><div role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="加载进度"></div><span>正在准备木构与院落</span>
+<nav id="recovery" hidden><button id="tryLight">尝试轻量模式</button><a href="gallery.html">浏览实景图录</a></nav></div>
+<noscript><p style="position:fixed;z-index:1000;inset:20%;padding:22px;background:#20241f">此页面需要 JavaScript。请用启用 JavaScript 和硬件加速的 Chrome 或 Safari 打开。</p></noscript>
+<button id="launchTour" hidden title="演示导览（J）" aria-label="开始演示导览"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7"><path d="M2 4h20M4 4v13h16V4M12 17v4M8 21h8"/><path d="M10 7.5v6l5-3z" fill="currentColor" stroke-width=".9"/></svg><span>演示导览</span></button>
+<section id="demonstration" hidden aria-label="佛光寺演示导览">
+  <nav id="talkHeader" aria-label="演示操作">
+    <button id="talkChapters" aria-controls="talkList" aria-expanded="false" title="选择章节"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 5h.6m4 0H20M4 12h.6m4 0H20M4 19h.6m4 0H20"/></svg>目录</button>
+    <button id="talkPlay" aria-pressed="false" title="自动演示或暂停（空格）"><svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4 2L18 10 4 18Z"/></svg><span>自动演示</span></button>
+    <button id="talkFull" aria-label="全屏演示" title="全屏演示"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5"/></svg></button>
+    <button id="talkQuit" title="退出导览（Esc）" aria-label="退出演示导览">退出</button>
+  </nav>
+  <nav id="talkList" hidden class="glass" aria-label="演示目录"></nav>
+  <div id="talkShade"></div>
+  <div id="talkFooter">
+   <div id="talkText">
+    <div id="talkCounter"><span id="talkStep"></span><i></i><span id="talkGroup"></span></div>
+    <h2 id="talkTitle" aria-live="polite"></h2>
+    <p id="talkCopy"></p>
+    <div id="talkTools" role="group" aria-label="试用当前功能"></div>
+   </div>
+   <nav id="talkNav" aria-label="翻页">
+     <button id="talkBack" title="上一站（左方向键或 Page Up）">上一站</button>
+     <button id="talkNext" title="下一站（右方向键或 Page Down）">下一站</button>
+   </nav>
+  </div>
+  <div id="talkProgress"></div>
+</section>
+<dialog id="talkShare" aria-labelledby="shareTitle" aria-describedby="shareHelp">
+ <div class="invite">
+   <div class="inviteText">
+    <p class="invitePlace">山西 · 五台</p>
+    <h2 id="shareTitle">佛光寺<span>四季漫游</span></h2>
+    <p id="shareHelp">手机扫码，走进三重院落。<br>从东大殿出发，选一季你喜欢的风景。</p>
+    <div class="inviteActions"><button id="copyTour" type="button" aria-live="polite">复制链接</button><button id="backToTalk" type="button" autofocus>返回讲解</button></div>
+    <input id="shareURL" aria-label="观众链接" hidden readonly value="">
+   </div>
+   <img id="audienceCode" alt="扫码打开佛光寺四季漫游" width="510" height="510">
+ </div>
+</dialog>
+
+<script>(function(){
+ const params=new URLSearchParams(location.search);
+ window.tourCompact=!!window.tourBinary||params.get('lite')==='1'||matchMedia('(pointer:coarse)').matches||innerWidth<800||navigator.connection?.saveData||navigator.deviceMemory<=4;
+ const loader=document.getElementById('loader'),label=loader.querySelector('span'),bar=loader.querySelector('div');
+ const buttons=document.getElementById('recovery');
+ window.tourProgress=function(n){bar.style.setProperty('--loaded',n+'%');bar.setAttribute('aria-valuenow',n)};
+ window.startupInfo=function(message){
+   loader.hidden=false;label.textContent=message;buttons.hidden=false;bar.hidden=true;
+   document.getElementById('tryLight').onclick=()=>{const u=new URL(location.href);u.searchParams.set('lite','1');location.replace(u.href)};
+ };
+ window.addEventListener('error',ev=>{
+   if(!loader.hidden&&ev.error)startupInfo('浏览器未能启动三维画面。请用最新版 Chrome 或 Safari 打开，并启用硬件加速。');
+ });
+ const canvas=document.getElementById('world');
+ canvas.addEventListener('webglcontextlost',ev=>{ev.preventDefault();startupInfo('图形设备暂时断开，可尝试轻量模式。')});
+ canvas.addEventListener('webglcontextrestored',()=>{location.reload()});
+ setTimeout(()=>{if(!loader.hidden)buttons.hidden=false},16000);
+ tourProgress(2);
+})();
+</script>
+<script src="three.min.js"></script>
+<script src="scene.js"></script>
+<script src="guide.js"></script>
+<script src="qrcode.js"></script>
+<script>
+(() => {
+  // Drop presenter options and camera state. Keep the GitHub project directory.
+  const home = new URL('./', document.baseURI).href;
+  const field = document.getElementById('shareURL');
+  field.value = home;
+  const qr = qrcode(0, 'Q');
+  qr.addData(home, 'Byte');
+  qr.make();
+  const svg = qr.createSvgTag(20,100).replace('<svg ','<svg shape-rendering="crispEdges" ');
+  document.getElementById('audienceCode').src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+})();
+</script>
+</body></html>
